@@ -78,10 +78,9 @@ void exibirResultados(const Processo processos[], int quantidade, int tempoTotal
         somaResposta += atual.resposta;
     }
 
-    printf("\nTempo médio de espera: %.4f\n", (double)somaEspera / quantidade);
-    printf("Tempo médio de retorno: %.4f\n", (double)somaRetorno / quantidade);
-    printf("Tempo médio de resposta: %.4f\n", (double)somaResposta / quantidade);
+    printf("\nTempo medio de espera: %.4f\n", (double)somaEspera / quantidade);
+    printf("Tempo medio de retorno: %.4f\n", (double)somaRetorno / quantidade);
+    printf("Tempo medio de resposta: %.4f\n", (double)somaResposta / quantidade);
     printf("Tempo total: %d\n", tempoTotal);
-    printf("Vazão (Throughput): %.4f processo(s) por unidade de tempo\n",
-           (double)quantidade / tempoTotal);
+    printf("Vazao (Throughput): %.4f processo(s) por unidade de tempo\n", (double)quantidade / tempoTotal);
 }
