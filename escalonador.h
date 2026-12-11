@@ -1,29 +1,20 @@
 #ifndef ESCALONADOR_H
 #define ESCALONADOR_H
 
-#include "processo.h"
-#include <stdbool.h>
-
 typedef struct {
-    long long inicio;
-    long long conclusao;
-} Resultado;
+    int id;
+    int chegada;
+    int duracao;
+    int prioridade;
+    int tempoRestante;
+    int inicio;
+    int termino;
+    int retorno;
+    int espera;
+    int resposta;
+} Processo;
 
-typedef struct {
-    long long inicio;
-    long long fim;
-    int idProcesso; /* Zero representa CPU ociosa. */
-} Intervalo;
-
-typedef struct {
-    Resultado *resultados;
-    Intervalo *intervalos;
-    size_t quantidadeIntervalos;
-    long long tempoTotal;
-} Simulacao;
-
-/* Requer um vetor cadastrado e uma Simulacao inicializada com {0}. */
-bool simularEscalonamento(Processo *processos, size_t quantidade, Simulacao *simulacao);
-void liberarSimulacao(Simulacao *simulacao);
+int escalonar(Processo processos[], int quantidade);
+void exibirResultados(const Processo processos[], int quantidade, int tempoTotal);
 
 #endif
