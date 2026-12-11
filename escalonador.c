@@ -1,84 +1,87 @@
 #include "escalonador.h"
+#include <stdio.h>
 
-#include "fila_prioridade.h"
-#include <stdlib.h>
-
-static int compararChegadas(const void *a, const void *b)
+static int temPreferencia(Processo atual, Processo escolhido)
 {
-    const Processo *primeiro = *(Processo *const *)a;
-    const Processo *segundo = *(Processo *const *)b;
-
-    if (primeiro->tempoChegada < segundo->tempoChegada) {
-        return -1;
+    if (atual.prioridade != escolhido.prioridade) {
+        return atual.prioridade < escolhido.prioridade;
     }
-    if (primeiro->tempoChegada > segundo->tempoChegada) {
-        return 1;
+    if (atual.chegada != escolhido.chegada) {
+        return atual.chegada < escolhido.chegada;
     }
-    return 0;
+    return atual.id < escolhido.id;
 }
 
-static void registrarIntervalo(Simulacao *simulacao, long long inicio,
-                               long long fim, int idProcesso)
+int escalonar(Processo processos[], int quantidade)
 {
-    simulacao->intervalos[simulacao->quantidadeIntervalos++] =
-        (Intervalo){inicio, fim, idProcesso};
-}
+    int relogio = 0;
+    int concluidos = 0;
+    printf("\nOrdem de execução: ");
 
-bool simularEscalonamento(Processo *processos, size_t quantidade, Simulacao *simulacao)
-{
-    Processo **chegadas = malloc(quantidade * sizeof *chegadas);
-    simulacao->resultados = malloc(quantidade * sizeof *simulacao->resultados);
+    while (concluidos < quantidade) {
+        int escolhido = -1;
+        int proximaChegada = -1;
 
-    /* Cada execução pode ser precedida por no máximo um período ocioso. */
-    simulacao->intervalos = malloc(2 * quantidade * sizeof *simulacao->intervalos);
-    if (chegadas == NULL || simulacao->resultados == NULL || simulacao->intervalos == NULL) {
-        free(chegadas);
-        liberarSimulacao(simulacao);
-        return false;
-    }
-
-    for (size_t i = 0; i < quantidade; ++i) {
-        chegadas[i] = &processos[i];
-    }
-    qsort(chegadas, quantidade, sizeof *chegadas, compararChegadas);
-
-    FilaPrioridade fila = {0};
-    size_t proximaChegada = 0;
-    long long relogio = 0;
-    for (size_t concluidos = 0; concluidos < quantidade; ++concluidos) {
-        if (fila.inicio == NULL && chegadas[proximaChegada]->tempoChegada > relogio) {
-            long long chegada = chegadas[proximaChegada]->tempoChegada;
-            registrarIntervalo(simulacao, relogio, chegada, 0);
-            relogio = chegada;
-        }
-
-        while (proximaChegada < quantidade && chegadas[proximaChegada]->tempoChegada <= relogio) {
-            if (!inserirNaFila(&fila, chegadas[proximaChegada])) {
-                liberarFila(&fila);
-                free(chegadas);
-                liberarSimulacao(simulacao);
-                return false;
+        for (int i = 0; i < quantidade; i++) {
+            Processo atual = processos[i];
+            if (atual.tempoRestante == 0) {
+                continue;
             }
-            ++proximaChegada;
+            if (atual.chegada > relogio) {
+                if (proximaChegada == -1 || atual.chegada < proximaChegada) {
+                    proximaChegada = atual.chegada;
+                }
+            } else if (escolhido == -1 || temPreferencia(atual, processos[escolhido])) {
+                escolhido = i;
+            }
         }
 
-        /* O processo retirado executa até o fim, mesmo se houver chegadas nesse intervalo. */
-        Processo *atual = retirarDaFila(&fila);
-        long long fim = relogio + atual->tempoRestante;
-        simulacao->resultados[atual - processos] = (Resultado){relogio, fim};
-        registrarIntervalo(simulacao, relogio, fim, atual->id);
-        atual->tempoRestante = 0;
-        relogio = fim;
-    }
+        if (escolhido == -1) {
+            // A CPU está ociosa até a primeira chegada pendente.
+            relogio = proximaChegada;
+            continue;
+        }
 
-    simulacao->tempoTotal = relogio;
-    free(chegadas);
-    return true;
+        // O processo escolhido ocupa a CPU até terminar.
+        Processo atual = processos[escolhido];
+        atual.inicio = relogio;
+        relogio += atual.tempoRestante;
+        atual.termino = relogio;
+        atual.tempoRestante = 0;
+        atual.retorno = atual.termino - atual.chegada;
+        atual.espera = atual.retorno - atual.duracao;
+        atual.resposta = atual.inicio - atual.chegada;
+        processos[escolhido] = atual;
+
+        if (concluidos > 0) {
+            printf(" -> ");
+        }
+        printf("P%d", atual.id);
+        concluidos++;
+    }
+    printf("\n");
+    return relogio;
 }
 
-void liberarSimulacao(Simulacao *simulacao)
+void exibirResultados(const Processo processos[], int quantidade, int tempoTotal)
 {
-    free(simulacao->intervalos);
-    free(simulacao->resultados);
-    *simulacao = (Simulacao){0};
+    int somaEspera = 0, somaRetorno = 0, somaResposta = 0;
+    printf("\n%-5s %7s %7s %10s %7s %7s %7s %7s %7s\n",
+           "ID", "Chegada", "Duracao", "Prioridade", "Inicio", "CT", "TAT", "WT", "RT");
+    for (int i = 0; i < quantidade; i++) {
+        Processo atual = processos[i];
+        printf("P%-4d %7d %7d %10d %7d %7d %7d %7d %7d\n",
+               atual.id, atual.chegada, atual.duracao, atual.prioridade,
+               atual.inicio, atual.termino, atual.retorno, atual.espera, atual.resposta);
+        somaEspera += atual.espera;
+        somaRetorno += atual.retorno;
+        somaResposta += atual.resposta;
+    }
+
+    printf("\nTempo médio de espera: %.4f\n", (double)somaEspera / quantidade);
+    printf("Tempo médio de retorno: %.4f\n", (double)somaRetorno / quantidade);
+    printf("Tempo médio de resposta: %.4f\n", (double)somaResposta / quantidade);
+    printf("Tempo total: %d\n", tempoTotal);
+    printf("Vazão (Throughput): %.4f processo(s) por unidade de tempo\n",
+           (double)quantidade / tempoTotal);
 }

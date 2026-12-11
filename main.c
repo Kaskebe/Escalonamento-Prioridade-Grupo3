@@ -1,31 +1,54 @@
 #include "escalonador.h"
-#include "metricas.h"
-#include "processo.h"
-
+#include <ctype.h>
 #include <stdio.h>
-#include <stdlib.h>
+
+#define MAX_PROCESSOS 100
+#define MAX_VALOR 9999
+
+static int lerValor(const char rotulo[], int minimo, int maximo)
+{
+    int valor;
+    printf("%s [%d a %d]: ", rotulo, minimo, maximo);
+    // O limite de cinco caracteres evita estouro ao ler um inteiro.
+    if (scanf("%5d", &valor) == 1 && valor >= minimo && valor <= maximo) {
+        int separador = getchar();
+        if (separador == EOF || isspace(separador)) {
+            return valor;
+        }
+    }
+    printf("Entrada inválida. Cadastro encerrado.\n");
+    return -1;
+}
 
 int main(void)
 {
-    puts("Escalonamento por prioridade não preemptivo");
+    static Processo processos[MAX_PROCESSOS];
+    printf("Escalonamento por prioridade não preemptivo\n");
 
-    size_t quantidade;
-    Processo *processos = cadastrarProcessos(&quantidade);
-    if (processos == NULL) {
-        return EXIT_FAILURE;
+    int quantidade = lerValor("Quantidade de processos", 1, MAX_PROCESSOS);
+    if (quantidade == -1) {
+        return 1;
     }
 
-    exibirProcessos(processos, quantidade);
-
-    Simulacao simulacao = {0};
-    if (!simularEscalonamento(processos, quantidade, &simulacao)) {
-        fputs("Memória insuficiente para executar a simulação.\n", stderr);
-        free(processos);
-        return EXIT_FAILURE;
+    for (int i = 0; i < quantidade; i++) {
+        printf("\nProcesso P%d\n", i + 1);
+        processos[i].id = i + 1;
+        processos[i].chegada = lerValor("Tempo de chegada", 0, MAX_VALOR);
+        if (processos[i].chegada == -1) {
+            return 1;
+        }
+        processos[i].duracao = lerValor("Duração", 1, MAX_VALOR);
+        if (processos[i].duracao == -1) {
+            return 1;
+        }
+        processos[i].prioridade = lerValor("Prioridade (menor valor primeiro)", 0, MAX_VALOR);
+        if (processos[i].prioridade == -1) {
+            return 1;
+        }
+        processos[i].tempoRestante = processos[i].duracao;
     }
 
-    exibirResultados(processos, quantidade, &simulacao);
-    liberarSimulacao(&simulacao);
-    free(processos);
-    return EXIT_SUCCESS;
+    int tempoTotal = escalonar(processos, quantidade);
+    exibirResultados(processos, quantidade, tempoTotal);
+    return 0;
 }
