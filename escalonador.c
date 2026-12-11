@@ -16,7 +16,7 @@ int escalonar(Processo processos[], int quantidade)
 {
     int relogio = 0;
     int concluidos = 0;
-    printf("\nOrdem de execução: ");
+    printf("\nOrdem de execucao: ");
 
     while (concluidos < quantidade) {
         int escolhido = -1;
@@ -37,12 +37,12 @@ int escalonar(Processo processos[], int quantidade)
         }
 
         if (escolhido == -1) {
-            // A CPU está ociosa até a primeira chegada pendente.
+            // A CPU esta ociosa ate a primeira chegada pendente.
             relogio = proximaChegada;
             continue;
         }
 
-        // O processo escolhido ocupa a CPU até terminar.
+        // O processo escolhido ocupa a CPU ate terminar.
         Processo atual = processos[escolhido];
         atual.inicio = relogio;
         relogio += atual.tempoRestante;
@@ -82,5 +82,6 @@ void exibirResultados(const Processo processos[], int quantidade, int tempoTotal
     printf("Tempo medio de retorno: %.4f\n", (double)somaRetorno / quantidade);
     printf("Tempo medio de resposta: %.4f\n", (double)somaResposta / quantidade);
     printf("Tempo total: %d\n", tempoTotal);
-    printf("Vazao (Throughput): %.4f processo(s) por unidade de tempo\n", (double)quantidade / tempoTotal);
+    printf("Vazao (Throughput): %.4f processo(s) por unidade de tempo\n",(double)quantidade / tempoTotal);
+    
 }
