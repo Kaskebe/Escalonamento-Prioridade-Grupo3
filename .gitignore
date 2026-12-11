@@ -53,3 +53,7 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Binários locais do simulador
+/simulador
+/simulador_asan

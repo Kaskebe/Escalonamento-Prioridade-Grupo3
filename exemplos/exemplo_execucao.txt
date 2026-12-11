@@ -1,0 +1,41 @@
+Escalonamento por prioridade não preemptivo
+Quantidade de processos [1 a 1000]: 3
+
+Processo P1
+Tempo de chegada [0 a 1000000000]: 0
+Duração [1 a 1000000000]: 4
+Prioridade (menor valor atende primeiro) [0 a 1000000000]: 3
+
+Processo P2
+Tempo de chegada [0 a 1000000000]: 1
+Duração [1 a 1000000000]: 3
+Prioridade (menor valor atende primeiro) [0 a 1000000000]: 2
+
+Processo P3
+Tempo de chegada [0 a 1000000000]: 2
+Duração [1 a 1000000000]: 2
+Prioridade (menor valor atende primeiro) [0 a 1000000000]: 1
+
+Processos cadastrados
+ID        Chegada    Duracao Prioridade
+P1              0          4          3
+P2              1          3          2
+P3              2          2          1
+
+Ordem de execução: P1 -> P3 -> P2
+
+Métricas individuais
+ID        Chegada    Duracao Prioridade        Inicio            CT           TAT            WT            RT
+P1              0          4          3             0             4             4             0             0
+P2              1          3          2             6             9             8             5             5
+P3              2          2          1             4             6             4             2             2
+
+Métricas gerais
+Tempo médio de espera: 2.3333
+Tempo médio de retorno: 5.3333
+Tempo médio de resposta: 2.3333
+Tempo total da simulação: 9
+Vazão (Throughput): 0.3333 processo(s) por unidade de tempo
+
+Diagrama de Gantt (intervalos [início, fim))
+| P1 [0, 4) | P3 [4, 6) | P2 [6, 9) |
