@@ -16,14 +16,14 @@ static int lerValor(const char rotulo[], int minimo, int maximo)
             return valor;
         }
     }
-    printf("Entrada inválida. Cadastro encerrado.\n");
+    printf("Entrada invalida. Cadastro encerrado.\n");
     return -1;
 }
 
 int main(void)
 {
     static Processo processos[MAX_PROCESSOS];
-    printf("Escalonamento por prioridade não preemptivo\n");
+    printf("Escalonamento por prioridade nao preemptivo\n");
 
     int quantidade = lerValor("Quantidade de processos", 1, MAX_PROCESSOS);
     if (quantidade == -1) {
@@ -37,7 +37,7 @@ int main(void)
         if (processos[i].chegada == -1) {
             return 1;
         }
-        processos[i].duracao = lerValor("Duração", 1, MAX_VALOR);
+        processos[i].duracao = lerValor("Duracao", 1, MAX_VALOR);
         if (processos[i].duracao == -1) {
             return 1;
         }
